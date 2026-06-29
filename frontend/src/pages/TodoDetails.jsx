@@ -18,32 +18,154 @@ function TodoDetails({ id }) {
   }, [id]);
 
   if (!todo) {
-    return <h2>Loading...</h2>;
+    return (
+      <div className="details-container">
+        <h2>Loading...</h2>
+      </div>
+    );
   }
 
+  const priorityColor = {
+    High: "#ef4444",
+    Medium: "#f59e0b",
+    Low: "#22c55e",
+  };
+
+  const getDueTime = () => {
+    if (!todo.dueDate) return "No Due Date";
+
+    const now = new Date();
+    const due = new Date(todo.dueDate);
+
+    // End of selected due date
+    due.setHours(23, 59, 59, 999);
+
+    const diff = due - now;
+
+    if (diff <= 0) {
+      const overdue = Math.abs(diff);
+
+      const days = Math.floor(overdue / (1000 * 60 * 60 * 24));
+      const hours = Math.floor(
+        (overdue % (1000 * 60 * 60 * 24)) /
+        (1000 * 60 * 60)
+      );
+
+      return `Overdue by ${days} day(s) ${hours} hour(s)`;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+    const hours = Math.floor(
+      (diff % (1000 * 60 * 60 * 24)) /
+      (1000 * 60 * 60)
+    );
+
+    return `${days} day(s) ${hours} hour(s) left`;
+  };
+
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Todo Details</h1>
+    <div className="details-container">
+      <div className="details-card">
 
-      <h2>{todo.title}</h2>
+        <div className="details-header">
 
-      <p><strong>Description:</strong> {todo.description}</p>
+          <h1>{todo.title}</h1>
 
-      <p><strong>Priority:</strong> {todo.priority}</p>
+          <span
+            className="priority-badge"
+            style={{
+              background: priorityColor[todo.priority],
+            }}
+          >
+            {todo.priority}
+          </span>
 
-      <p><strong>Status:</strong> {todo.status}</p>
+        </div>
 
-      <p><strong>Due Date:</strong> {todo.dueDate}</p>
+        <hr />
 
-      <p><strong>Created:</strong> {todo.createdAt}</p>
+        <div className="details-section">
 
-      <p><strong>Updated:</strong> {todo.updatedAt}</p>
+          <h3>Description</h3>
 
-      <button
-        onClick={() => (window.location.href = "/")}
-      >
-        Back
-      </button>
+          <p>{todo.description}</p>
+
+        </div>
+
+        <div className="details-grid">
+
+          <div className="info-box">
+
+            <h4>Status</h4>
+
+            <p>
+              {todo.status === "Completed"
+                ? "🟢 Completed"
+                : "🟡 Active"}
+            </p>
+
+          </div>
+
+          <div className="info-box">
+
+            <h4>Due Date</h4>
+
+            <p>
+              {todo.dueDate
+                ? new Date(todo.dueDate).toLocaleDateString()
+                : "Not Set"}
+            </p>
+
+          </div>
+
+          <div className="info-box">
+
+            <h4>Time Remaining</h4>
+
+            <p
+              style={{
+                color: getDueTime().includes("Overdue")
+                  ? "#dc2626"
+                  : "#16a34a",
+                fontWeight: "bold",
+              }}
+            >
+              {getDueTime()}
+            </p>
+
+          </div>
+
+          <div className="info-box">
+
+            <h4>Created</h4>
+
+            <p>
+              {new Date(todo.createdAt).toLocaleString()}
+            </p>
+
+          </div>
+
+          <div className="info-box">
+
+            <h4>Last Updated</h4>
+
+            <p>
+              {new Date(todo.updatedAt).toLocaleString()}
+            </p>
+
+          </div>
+
+        </div>
+
+        <button
+          className="back-btn"
+          onClick={() => (window.location.href = "/")}
+        >
+          ← Back to Dashboard
+        </button>
+
+      </div>
     </div>
   );
 }

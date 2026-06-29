@@ -193,3 +193,87 @@ textarea {
 .delete-btn:hover{
     background:#b91c1c;
 }
+
+/* ===========================
+   Task Details Page
+=========================== */
+
+.details-container{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f4f6f9;
+    padding:40px;
+}
+
+.details-card{
+    width:100%;
+    max-width:900px;
+    background:white;
+    padding:35px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.details-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.details-header h1{
+    color:#2563eb;
+    margin:0;
+}
+
+.details-section{
+    margin:25px 0;
+}
+
+.details-section h3{
+    color:#374151;
+    margin-bottom:10px;
+}
+
+.details-section p{
+    line-height:1.7;
+    color:#555;
+    word-break:break-word;
+}
+
+.details-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-top:30px;
+}
+
+.info-box{
+    background:#f9fafb;
+    padding:20px;
+    border-radius:12px;
+    border-left:5px solid #2563eb;
+}
+
+.info-box h4{
+    color:#2563eb;
+    margin-bottom:10px;
+}
+
+.back-btn{
+    width:100%;
+    margin-top:30px;
+    background:#2563eb;
+    color:white;
+    padding:14px;
+    font-size:16px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.back-btn:hover{
+    background:#1d4ed8;
+}

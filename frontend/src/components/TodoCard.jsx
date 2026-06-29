@@ -2,7 +2,6 @@ function TodoCard({
   todo,
   onDelete,
   onToggleStatus,
-  onEdit,
 }) {
   const priorityColor = {
     High: "#ef4444",
@@ -30,19 +29,15 @@ function TodoCard({
       </p>
 
       <div className="todo-info">
-
         <p>
           📅 <strong>Due:</strong>{" "}
           {todo.dueDate || "Not Set"}
         </p>
 
         <p>
-          {todo.status === "Completed"
-            ? "🟢"
-            : "🟡"}{" "}
+          {todo.status === "Completed" ? "🟢" : "🟡"}{" "}
           <strong>Status:</strong> {todo.status}
         </p>
-
       </div>
 
       <div className="button-group">
@@ -50,7 +45,7 @@ function TodoCard({
         <button
           className="view-btn"
           onClick={() =>
-            (window.location.href = `/?id=${todo.id}`)
+            (window.location.href = `/details?id=${todo.id}`)
           }
         >
           View
@@ -58,7 +53,9 @@ function TodoCard({
 
         <button
           className="edit-btn"
-          onClick={() => onEdit(todo)}
+          onClick={() =>
+            (window.location.href = `/add?id=${todo.id}`)
+          }
         >
           Edit
         </button>

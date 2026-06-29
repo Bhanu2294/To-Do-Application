@@ -1,12 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import API from "../services/api";
 
 function TodoForm({ onAddTodo }) {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("id");
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("Medium");
   const [dueDate, setDueDate] = useState("");
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (!id) return;
+
+    const loadTodo = async () => {
+      try {
+        const res = await API.get(`/todos/${id}`);
+
+        setTitle(res.data.title);
+        setDescription(res.data.description);
+        setPriority(res.data.priority);
+        setDueDate(res.data.dueDate || "");
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    loadTodo();
+  }, [id]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!title.trim() || !description.trim()) {
@@ -14,23 +37,30 @@ function TodoForm({ onAddTodo }) {
       return;
     }
 
-    onAddTodo({
+    const todo = {
       title,
       description,
       priority,
       dueDate,
       status: "Active",
-    });
+    };
 
-    setTitle("");
-    setDescription("");
-    setPriority("Medium");
-    setDueDate("");
+    try {
+      if (id) {
+        await API.put(`/todos/${id}`, todo);
+      } else {
+        await onAddTodo(todo);
+      }
+
+      window.location.href = "/";
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (
     <div className="todo-form-card">
-      <h2>Add New Todo</h2>
+      <h2>{id ? "Update the Task  " : "Add New Task"}</h2>
 
       <form onSubmit={handleSubmit}>
 
@@ -77,7 +107,7 @@ function TodoForm({ onAddTodo }) {
         </div>
 
         <button className="add-btn">
-          + Add Todo
+          {id ? "Update Todo" : "+ Add Todo"}
         </button>
 
       </form>
