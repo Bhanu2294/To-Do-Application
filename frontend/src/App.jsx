@@ -5,11 +5,7 @@ function App() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get("id");
 
-  if (id) {
-    return <TodoDetails id={id} />;
-  }
-
-  return <TodoList />;
+  return id ? <TodoDetails id={id} /> : <TodoList />;
 }
 
 export default App;

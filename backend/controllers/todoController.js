@@ -4,13 +4,13 @@ const { v4: uuidv4 } = require("uuid");
 
 const filePath = path.join(__dirname, "../data/todos.json");
 
-// Read todos from file
+// Read todos
 const readTodos = () => {
     const data = fs.readFileSync(filePath, "utf-8");
     return JSON.parse(data);
 };
 
-// Write todos to file
+// Write todos
 const writeTodos = (todos) => {
     fs.writeFileSync(filePath, JSON.stringify(todos, null, 2));
 };
@@ -24,10 +24,13 @@ const getTodos = (req, res) => {
 // GET /todos/:id
 const getTodoById = (req, res) => {
     const todos = readTodos();
+
     const todo = todos.find((t) => t.id === req.params.id);
 
     if (!todo) {
-        return res.status(404).json({ message: "Todo not found" });
+        return res.status(404).json({
+            message: "Todo not found",
+        });
     }
 
     res.json(todo);
@@ -35,6 +38,7 @@ const getTodoById = (req, res) => {
 
 // POST /todos
 const createTodo = (req, res) => {
+
     const todos = readTodos();
 
     const newTodo = {
@@ -42,12 +46,14 @@ const createTodo = (req, res) => {
         title: req.body.title,
         description: req.body.description,
         priority: req.body.priority || "Medium",
-        status: req.body.status || "Pending",
+        dueDate: req.body.dueDate || "",
+        status: req.body.status || "Active",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
     };
 
     todos.push(newTodo);
+
     writeTodos(todos);
 
     res.status(201).json(newTodo);
@@ -55,17 +61,26 @@ const createTodo = (req, res) => {
 
 // PUT /todos/:id
 const updateTodo = (req, res) => {
+
     const todos = readTodos();
 
-    const index = todos.findIndex((t) => t.id === req.params.id);
+    const index = todos.findIndex(
+        (todo) => todo.id === req.params.id
+    );
 
     if (index === -1) {
-        return res.status(404).json({ message: "Todo not found" });
+        return res.status(404).json({
+            message: "Todo not found",
+        });
     }
 
     todos[index] = {
         ...todos[index],
-        ...req.body,
+        title: req.body.title ?? todos[index].title,
+        description: req.body.description ?? todos[index].description,
+        priority: req.body.priority ?? todos[index].priority,
+        dueDate: req.body.dueDate ?? todos[index].dueDate,
+        status: req.body.status ?? todos[index].status,
         updatedAt: new Date().toISOString(),
     };
 
@@ -76,17 +91,24 @@ const updateTodo = (req, res) => {
 
 // DELETE /todos/:id
 const deleteTodo = (req, res) => {
+
     const todos = readTodos();
 
-    const filteredTodos = todos.filter((t) => t.id !== req.params.id);
+    const filteredTodos = todos.filter(
+        (todo) => todo.id !== req.params.id
+    );
 
     if (filteredTodos.length === todos.length) {
-        return res.status(404).json({ message: "Todo not found" });
+        return res.status(404).json({
+            message: "Todo not found",
+        });
     }
 
     writeTodos(filteredTodos);
 
-    res.json({ message: "Todo deleted successfully" });
+    res.json({
+        message: "Todo deleted successfully",
+    });
 };
 
 module.exports = {

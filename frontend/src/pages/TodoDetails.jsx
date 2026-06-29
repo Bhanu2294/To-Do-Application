@@ -5,24 +5,43 @@ function TodoDetails({ id }) {
   const [todo, setTodo] = useState(null);
 
   useEffect(() => {
-    API.get(`/todos/${id}`)
-      .then((res) => setTodo(res.data))
-      .catch((err) => console.log(err));
+    const loadTodo = async () => {
+      try {
+        const response = await API.get(`/todos/${id}`);
+        setTodo(response.data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    loadTodo();
   }, [id]);
 
-  if (!todo) return <h2>Loading...</h2>;
+  if (!todo) {
+    return <h2>Loading...</h2>;
+  }
 
   return (
     <div style={{ padding: "20px" }}>
-      <h1>{todo.title}</h1>
+      <h1>Todo Details</h1>
 
-      <p>Description: {todo.description}</p>
+      <h2>{todo.title}</h2>
 
-      <p>Status: {todo.status}</p>
+      <p><strong>Description:</strong> {todo.description}</p>
 
-      <p>Priority: {todo.priority}</p>
+      <p><strong>Priority:</strong> {todo.priority}</p>
 
-      <button onClick={() => (window.location.href = "/")}>
+      <p><strong>Status:</strong> {todo.status}</p>
+
+      <p><strong>Due Date:</strong> {todo.dueDate}</p>
+
+      <p><strong>Created:</strong> {todo.createdAt}</p>
+
+      <p><strong>Updated:</strong> {todo.updatedAt}</p>
+
+      <button
+        onClick={() => (window.location.href = "/")}
+      >
         Back
       </button>
     </div>

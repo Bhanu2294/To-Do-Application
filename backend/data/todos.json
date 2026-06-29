@@ -1,20 +1,12 @@
 [
   {
-    "id": "a7285907-446e-41ad-b3b4-f5868c61401f",
-    "title": "lnaons",
-    "description": "sajfnljasnflasbnlfa",
-    "priority": "Medium",
-    "status": "Completed",
-    "createdAt": "2026-06-29T12:18:45.139Z",
-    "updatedAt": "2026-06-29T12:27:58.073Z"
-  },
-  {
-    "id": "070c964f-1980-4ba8-bd31-257f9b979110",
-    "title": "bhanu",
-    "description": "nsdjbfsbf",
-    "priority": "Medium",
-    "status": "Pending",
-    "createdAt": "2026-06-29T12:28:31.994Z",
-    "updatedAt": "2026-06-29T12:28:31.994Z"
+    "id": "e7a09da6-c8da-453a-85ea-959cebdc1193",
+    "title": "1",
+    "description": "nfjfvnsjnlsdnlsndfk",
+    "priority": "High",
+    "dueDate": "2026-06-30",
+    "status": "Active",
+    "createdAt": "2026-06-29T13:20:49.169Z",
+    "updatedAt": "2026-06-29T13:22:18.402Z"
   }
 ]

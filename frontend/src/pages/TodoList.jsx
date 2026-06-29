@@ -1,27 +1,17 @@
 import { useEffect, useState } from "react";
 import API from "../services/api";
+import TodoForm from "../components/TodoForm";
+import TodoCard from "../components/TodoCard";
 
 function TodoList() {
   const [todos, setTodos] = useState([]);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [priorityFilter, setPriorityFilter] = useState("All");
 
-  // Load todos
+
   useEffect(() => {
-    const loadTodos = async () => {
-      try {
-        const response = await API.get("/todos");
-        setTodos(response.data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    loadTodos();
-  }, []);
-
-  // Fetch todos after add/delete/update
-  const fetchTodos = async () => {
+  const loadTodos = async () => {
     try {
       const response = await API.get("/todos");
       setTodos(response.data);
@@ -30,24 +20,24 @@ function TodoList() {
     }
   };
 
+  loadTodos();
+}, []);
+
+const fetchTodos = async () => {
+  try {
+    const response = await API.get("/todos");
+    setTodos(response.data);
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+  
+
   // Add Todo
-  const addTodo = async () => {
-    if (!title.trim() || !description.trim()) {
-      alert("Please fill all fields");
-      return;
-    }
-
+  const addTodo = async (todo) => {
     try {
-      await API.post("/todos", {
-        title,
-        description,
-        priority: "Medium",
-        status: "Pending",
-      });
-
-      setTitle("");
-      setDescription("");
-
+      await API.post("/todos", todo);
       fetchTodos();
     } catch (error) {
       console.error(error);
@@ -64,12 +54,15 @@ function TodoList() {
     }
   };
 
-  // Mark Complete
-  const completeTodo = async (todo) => {
+  // Toggle Active / Completed
+  const toggleStatus = async (todo) => {
     try {
       await API.put(`/todos/${todo.id}`, {
         ...todo,
-        status: "Completed",
+        status:
+          todo.status === "Completed"
+            ? "Active"
+            : "Completed",
       });
 
       fetchTodos();
@@ -78,74 +71,120 @@ function TodoList() {
     }
   };
 
+  // Edit Todo
+  const editTodo = async (todo) => {
+    const title = prompt("Enter Title", todo.title);
+
+    if (title === null) return;
+
+    const description = prompt(
+      "Enter Description",
+      todo.description
+    );
+
+    const priority = prompt(
+      "Priority (High/Medium/Low)",
+      todo.priority
+    );
+
+    const dueDate = prompt(
+      "Due Date (YYYY-MM-DD)",
+      todo.dueDate
+    );
+
+    try {
+      await API.put(`/todos/${todo.id}`, {
+        ...todo,
+        title,
+        description,
+        priority,
+        dueDate,
+      });
+
+      fetchTodos();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const priorityOrder = {
+  High: 1,
+  Medium: 2,
+  Low: 3,
+  };
+
+  const filteredTodos = todos
+  .filter((todo) => {
+    if (filter === "All") return true;
+    return todo.status === filter;
+  })
+  .filter((todo) => {
+    if (priorityFilter === "All") return true;
+    return todo.priority === priorityFilter;
+  })
+  .filter((todo) =>
+    todo.title.toLowerCase().includes(search.toLowerCase()) ||
+    todo.description.toLowerCase().includes(search.toLowerCase())
+  )
+  .sort(
+    (a, b) =>
+      priorityOrder[a.priority] - priorityOrder[b.priority]
+  );
+
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Todo List</h1>
+    <div className="container">
+      <h1>Todo Application</h1>
 
-      <input
-        type="text"
-        placeholder="Enter Title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-
-      <br />
-      <br />
-
-      <input
-        type="text"
-        placeholder="Enter Description"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-      />
-
-      <br />
-      <br />
-
-      <button onClick={addTodo}>Add Todo</button>
+      <TodoForm onAddTodo={addTodo} />
 
       <hr />
 
-      {todos.length === 0 ? (
-        <p>No Todos Available</p>
+<div className="toolbar">
+
+  <input
+    className="search-box"
+    type="text"
+    placeholder="🔍 Search todos..."
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+  />
+
+  <select
+    className="filter-box"
+    value={filter}
+    onChange={(e) => setFilter(e.target.value)}
+  >
+    <option value="All">All Status</option>
+    <option value="Active">Active</option>
+    <option value="Completed">Completed</option>
+  </select>
+
+  <select
+    className="filter-box"
+    value={priorityFilter}
+    onChange={(e) => setPriorityFilter(e.target.value)}
+  >
+    <option value="All">All Priorities</option>
+    <option value="High">High</option>
+    <option value="Medium">Medium</option>
+    <option value="Low">Low</option>
+  </select>
+
+</div>
+      <br />
+      <br />
+
+      {filteredTodos.length === 0 ? (
+        <h3>No Todos Found</h3>
       ) : (
-        todos.map((todo) => (
-          <div
+        filteredTodos.map((todo) => (
+          <TodoCard
             key={todo.id}
-            style={{
-              border: "1px solid black",
-              padding: "10px",
-              marginBottom: "10px",
-            }}
-          >
-            <h3>{todo.title}</h3>
-
-            <p>{todo.description}</p>
-
-            <p>Status: {todo.status}</p>
-
-            <button
-              onClick={() =>
-                (window.location.href = `/?id=${todo.id}`)
-              }
-            >
-              View Details
-            </button>
-
-            <button
-              onClick={() => completeTodo(todo)}
-              style={{ marginLeft: "10px" }}
-            >
-              Complete
-            </button>
-
-            <button
-              onClick={() => deleteTodo(todo.id)}
-              style={{ marginLeft: "10px" }}
-            >
-              Delete
-            </button>
-          </div>
+            todo={todo}
+            onDelete={deleteTodo}
+            onToggleStatus={toggleStatus}
+            onEdit={editTodo}
+          />
         ))
       )}
     </div>
