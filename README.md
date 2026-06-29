@@ -219,9 +219,3 @@ http://localhost:5173
 * Recurring Tasks
 * Responsive Mobile Design
 * React Router based navigation
-
----
-
-# Developed For
-
-**Ziptrrip Developer Assignment**
